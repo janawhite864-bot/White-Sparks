@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>White-Sparks Pong</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Paywall / Start Screen Overlay -->
+    <div id="paywall-overlay" class="overlay">
+      <div class="paywall-content">
+        <h2>White-Sparks Retro Pong</h2>
+        <p>Unlock full access to play against AI or local multiplayer.</p>
+        <p class="price-tag">$1.99 USD</p>
+        <button id="unlock-btn" class="pay-button">Unlock Game</button>
+      </div>
+    </div>
+
+    <div id="game-container" class="hidden">
+      <main class="app-shell">
+        <section class="hud">
+          <h1>White Sparks Pong</h1>
+          <p>Play against AI or a friend for only $1.99</p>
+          <div class="controls">
+            <button id="aiMode">Play vs AI</button>
+            <button id="twoPlayerMode">Play with a Friend</button>
+            <button id="restartBtn">Restart Match</button>
+          </div>
+          <div class="scoreboard">
+            <div class="score-card">
+              <span class="label">Player 1</span>
+              <span id="scoreLeft">0</span>
+            </div>
+            <div class="score-card">
+              <span class="label">Player 2</span>
+              <span id="scoreRight">0</span>
+            </div>
+          </div>
+          <div class="instructions">
+            <p><strong>Controls</strong></p>
+            <p>Left paddle: W / S</p>
+            <p>Right paddle: Arrow Up / Arrow Down</p>
+            <p>Press Enter to start a new round.</p>
+          </div>
+        </section>
+
+        <section class="game-area">
+          <canvas id="gameCanvas" width="900" height="500"></canvas>
+          <div id="overlay" class="overlay">
+            <h2>Select a mode</h2>
+            <p>Pick a challenge and start playing.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
