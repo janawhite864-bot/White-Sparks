@@ -4,9 +4,7 @@ const ctx = canvas.getContext("2d");
 const scoreLeftEl = document.getElementById("scoreLeft");
 const scoreRightEl = document.getElementById("scoreRight");
 const overlayEl = document.getElementById("overlay");
-const paywallOverlayEl = document.getElementById("paywall-overlay");
 const gameContainerEl = document.getElementById("game-container");
-const unlockBtn = document.getElementById("unlock-btn");
 const aiModeBtn = document.getElementById("aiMode");
 const twoPlayerModeBtn = document.getElementById("twoPlayerMode");
 const restartBtn = document.getElementById("restartBtn");
@@ -72,11 +70,6 @@ function stopGame() {
     cancelAnimationFrame(animationFrameId);
     animationFrameId = null;
   }
-}
-
-function unlockGame() {
-  paywallOverlayEl.classList.add("hidden");
-  gameContainerEl.classList.remove("hidden");
 }
 
 function updatePaddles(deltaTime) {
@@ -176,7 +169,7 @@ function draw() {
 
   ctx.fillStyle = "rgba(191, 219, 254, 0.15)";
   ctx.font = "bold 24px Segoe UI";
-  ctx.fillText("Only $1 to play", 20, 36);
+  ctx.fillText("Only $1.99 to play", 20, 36);
 }
 
 function loop(timestamp) {
@@ -208,7 +201,6 @@ function handleKeyUp(event) {
 
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
-unlockBtn.addEventListener("click", unlockGame);
 aiModeBtn.addEventListener("click", () => startGame("ai"));
 twoPlayerModeBtn.addEventListener("click", () => startGame("2p"));
 restartBtn.addEventListener("click", () => startGame(playerMode || "ai"));
