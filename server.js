@@ -5,43 +5,40 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const stripe = require('stripe');
+const path = require('path');
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Initialize Stripe
+// Initialize Stripe with the secret key
 const stripeClient = stripe(process.env.STRIPE_SECRET_KEY);
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
 // In-memory store for tracking payments (use database in production)
 const payments = new Map();
 
 /**
  * POST /api/create-payment-intent
- * Create a payment intent for a $1.00 charge
+ * Create a payment intent for $1.99 charge
  */
 app.post('/api/create-payment-intent', async (req, res) => {
     try {
-        const { token, description = 'White Sparks Pong Game' } = req.body;
+        const { email = 'guest@whitesparks.com' } = req.body;
 
-        if (!token) {
-            return res.status(400).json({ 
-                success: false, 
-                error: 'Payment token is required' 
-            });
-        }
-
-        // Create charge (or use Payment Intent for more flexibility)
-        const charge = await stripeClient.charges.create({
-            amount: 100, // $1.00 in cents
+        // Create payment intent for $1.99 (199 cents)
+        const paymentIntent = await stripeClient.paymentIntents.create({
+            amount: 199, // $1.99 in cents
             currency: 'usd',
-            source: token,
-            description: description,
+            automatic_payment_methods: {
+                enabled: true,
+            },
+            receipt_email: email,
             metadata: {
                 game: 'white-sparks-pong',
                 timestamp: new Date().toISOString()
@@ -49,25 +46,25 @@ app.post('/api/create-payment-intent', async (req, res) => {
         });
 
         // Store payment record
-        payments.set(charge.id, {
-            amount: charge.amount,
-            currency: charge.currency,
-            status: charge.status,
-            created: charge.created,
-            customer_email: charge.receipt_email
+        payments.set(paymentIntent.id, {
+            amount: paymentIntent.amount,
+            currency: paymentIntent.currency,
+            status: paymentIntent.status,
+            created: new Date(paymentIntent.created * 1000),
+            email: email
         });
 
         res.json({
             success: true,
-            chargeId: charge.id,
-            message: 'Payment successful'
+            clientSecret: paymentIntent.client_secret,
+            paymentIntentId: paymentIntent.id
         });
 
     } catch (error) {
-        console.error('Payment error:', error);
+        console.error('Payment intent error:', error);
         res.status(400).json({
             success: false,
-            error: error.message || 'Payment processing failed'
+            error: error.message || 'Failed to create payment intent'
         });
     }
 });
@@ -78,22 +75,22 @@ app.post('/api/create-payment-intent', async (req, res) => {
  */
 app.post('/api/verify-payment', async (req, res) => {
     try {
-        const { chargeId } = req.body;
+        const { paymentIntentId } = req.body;
 
-        if (!chargeId) {
-            return res.status(400).json({ 
-                success: false, 
-                error: 'Charge ID is required' 
+        if (!paymentIntentId) {
+            return res.status(400).json({
+                success: false,
+                error: 'Payment Intent ID is required'
             });
         }
 
-        const charge = await stripeClient.charges.retrieve(chargeId);
+        const paymentIntent = await stripeClient.paymentIntents.retrieve(paymentIntentId);
 
         res.json({
-            success: charge.status === 'succeeded',
-            chargeId: charge.id,
-            amount: charge.amount,
-            status: charge.status
+            success: paymentIntent.status === 'succeeded',
+            paymentIntentId: paymentIntent.id,
+            amount: paymentIntent.amount,
+            status: paymentIntent.status
         });
 
     } catch (error) {
@@ -106,15 +103,15 @@ app.post('/api/verify-payment', async (req, res) => {
 });
 
 /**
- * GET /api/payment-status/:chargeId
+ * GET /api/payment-status/:paymentIntentId
  * Get the status of a specific payment
  */
-app.get('/api/payment-status/:chargeId', async (req, res) => {
+app.get('/api/payment-status/:paymentIntentId', async (req, res) => {
     try {
-        const { chargeId } = req.params;
+        const { paymentIntentId } = req.params;
 
-        const paymentRecord = payments.get(chargeId);
-        
+        const paymentRecord = payments.get(paymentIntentId);
+
         if (!paymentRecord) {
             return res.status(404).json({
                 success: false,
@@ -144,6 +141,11 @@ app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', service: 'White Sparks Payment API' });
 });
 
+// Serve static files
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
     console.error(err.stack);
@@ -156,5 +158,5 @@ app.use((err, req, res, next) => {
 // Start server
 app.listen(PORT, () => {
     console.log(`🎮 White Sparks Payment API running on port ${PORT}`);
-    console.log(`📝 Make sure STRIPE_SECRET_KEY is set in .env file`);
+    console.log(`📝 Make sure STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY are set in .env file`);
 });

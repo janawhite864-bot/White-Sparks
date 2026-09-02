@@ -5,14 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>White-Sparks Pong</title>
     <link rel="stylesheet" href="styles.css" />
+    <!-- Stripe.js -->
+    <script src="https://js.stripe.com/v3/"></script>
   </head>
   <body>
     <!-- Paywall / Start Screen Overlay -->
-    <div id="paywall-overlay" class="overlay">
+    <div id="paywall-overlay" class="paywall-overlay">
       <div class="paywall-content">
         <h2>White-Sparks Retro Pong</h2>
         <p>Unlock full access to play against AI or local multiplayer.</p>
         <p class="price-tag">$1.99 USD</p>
+        
+        <!-- Payment Form Container (Initially Hidden) -->
+        <div id="payment-form-container" class="hidden">
+          <form id="payment-form">
+            <div id="payment-element" class="payment-element-container"></div>
+            <div id="payment-message" class="payment-message hidden"></div>
+            <div class="payment-buttons">
+              <button id="submit-payment" type="submit" class="pay-button">Pay $1.99</button>
+              <button id="cancel-payment" type="button" class="cancel-button">Back</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Start Button (Initially Visible) -->
         <button id="unlock-btn" class="pay-button">Unlock Game</button>
       </div>
     </div>
@@ -55,6 +71,7 @@
       </main>
     </div>
 
+    <script src="stripe-payment.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
