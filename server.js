@@ -18,9 +18,7 @@ const stripeClient = stripe(process.env.STRIPE_SECRET_KEY);
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-
-// In-memory store for tracking payments (use database in production)
+app.use(express.static(_dirname)); In-memory store for tracking payments (use database in production)
 const payments = new Map();
 
 /**
